@@ -478,13 +478,13 @@ class _StoreCatalogScreenState extends State<StoreCatalogScreen> {
       seenVersion: item.version,
     );
     if (!mounted || updated == null) return;
-    await _reloadItems();
+    await _reloadItems(showLoading: false);
   }
 
   Future<void> _markStarSeen(StoreItem item) async {
     await _catalog.db.markStarSeen(item);
     if (!mounted) return;
-    await _reloadItems();
+    await _reloadItems(showLoading: false);
   }
 
   Future<void> _openDetail(StoreItem item) async {
@@ -549,7 +549,9 @@ class _StoreCatalogScreenState extends State<StoreCatalogScreen> {
         ),
       ),
     );
-    await _reloadItems();
+    // Keep the rows on screen while re-reading: a loading state removes the
+    // item slivers, collapses the scrollable and clamps the offset to the top.
+    await _reloadItems(showLoading: false);
   }
 
   Future<void> _confirmAndDownload(StoreItem item) async {
@@ -677,7 +679,7 @@ class _StoreCatalogScreenState extends State<StoreCatalogScreen> {
         await _catalog.db.starAfterDownload(
           resolved.copyWith(deviceId: watch.deviceId),
         );
-        await _reloadItems();
+        await _reloadItems(showLoading: false);
     }
   }
 
